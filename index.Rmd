@@ -1,0 +1,242 @@
+
+---
+title: "Robin Vernooij"
+output: 
+  html_document:
+    theme: cosmo
+    toc: true
+    toc_float: 
+      collapsed: false
+    toc_depth: 2
+---
+
+```{=html}
+<script>
+$(document).ready(function() {$('#TOC').prepend('<img src="robin.jpg)" style="max-width: 100%; border-radius: 0%; margin-bottom: 20px;">');
+});
+</script>
+```
+
+<br>
+
+Assistant Professor and epidemiologist at University Medical Center Utrecht, affiliated with the Central Diagnostic Laboratory (UPOD), the Department of Nephrology and Hypertension, and Nefrovisie. PI of UKREAT.
+
+------------------------------------------------------------------------
+
+## Academic Positions
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+library(googlesheets4)
+library(DT)
+gs4_deauth()
+cv_data <- read_sheet("[https://docs.google.com/spreadsheets/d/1IRfmjRbtOKEHElzZlvhSANs80R6WyYMZ2B0DQpW3EUs/edit?usp=sharing](https://docs.google.com/spreadsheets/d/1IRfmjRbtOKEHElzZlvhSANs80R6WyYMZ2B0DQpW3EUs/edit?usp=sharing)", sheet = "positions")
+
+positions <- cv_data[cv_data$section == "research_positions", ]
+
+# Convert lists to character vectors to prevent rendering errors
+positions$title <- as.character(positions$title)
+positions$institution <- as.character(positions$institution)
+positions$start <- as.character(positions$start)
+positions$end <- as.character(positions$end)
+positions$description_md <- as.character(positions$description_md)
+
+
+# We now include 4 columns: title, loc, start, and description_1
+datatable(positions[, c("title", "institution", "start", "end", "description_md")], 
+          rownames = FALSE,
+          colnames = c("Title", "Institution", "Start", "End", "Description"),
+          extensions = 'Responsive',
+          class = 'table table-hover table-borderless',
+          options = list(
+            pageLength = 10, 
+            dom = 't',
+            language = list(search = "Search:"),
+            columnDefs = list(
+              list(targets = 4, className = 'none') 
+            )
+          ))
+
+```
+
+## Education
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+library(googlesheets4)
+library(DT)
+gs4_deauth()
+
+cv_data <- read_sheet("[https://docs.google.com/spreadsheets/d/1IRfmjRbtOKEHElzZlvhSANs80R6WyYMZ2B0DQpW3EUs/edit?usp=sharing](https://docs.google.com/spreadsheets/d/1IRfmjRbtOKEHElzZlvhSANs80R6WyYMZ2B0DQpW3EUs/edit?usp=sharing)", sheet = "education")
+
+education <- cv_data[cv_data$section == "education", ]
+
+# Convert lists to character vectors to prevent rendering errors
+education$title <- as.character(education$title)
+education$institution <- as.character(education$loc)
+education$city <- as.character(education$institution)
+education$start <- as.character(education$start)
+education$end <- as.character(education$end)
+
+datatable(education[, c("title", "institution", "city", "start", "end")], 
+          rownames = FALSE,
+          colnames = c("Title", "Institution", "Location", "Start", "End"),
+          class = 'table table-hover table-borderless',
+          options = list(
+            dom = 't',
+            paging = FALSE
+          ))
+
+```
+
+
+
+## Invited presentations
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+library(googlesheets4)
+library(DT)
+gs4_deauth()
+
+talks <- read_sheet("[https://docs.google.com/spreadsheets/d/1IRfmjRbtOKEHElzZlvhSANs80R6WyYMZ2B0DQpW3EUs/edit?usp=sharing](https://docs.google.com/spreadsheets/d/1IRfmjRbtOKEHElzZlvhSANs80R6WyYMZ2B0DQpW3EUs/edit?usp=sharing)", sheet = "Invited talk")
+
+# Convert lists to character vectors to prevent rendering errors
+talks$Date <- as.character(talks$Date)
+talks$Location <- as.character(talks$Location)
+talks$Organisation <- as.character(talks$Organisation)
+talks$Title <- as.character(talks$Title)
+
+datatable(talks[, c("Date", "Location", "Organisation", "Title")],
+          rownames = FALSE,
+          colnames = c("Date", "Location", "Organisation", "Title"),
+          class = 'table table-hover table-borderless',
+          options = list(
+            dom = 't',
+            paging = FALSE,
+            order = list() # Preserves the exact order from your Google Sheet
+          ))
+
+```
+
+
+## Grants
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+library(googlesheets4)
+library(DT)
+gs4_deauth()
+
+grants <- read_sheet("[https://docs.google.com/spreadsheets/d/1IRfmjRbtOKEHElzZlvhSANs80R6WyYMZ2B0DQpW3EUs/edit?usp=sharing](https://docs.google.com/spreadsheets/d/1IRfmjRbtOKEHElzZlvhSANs80R6WyYMZ2B0DQpW3EUs/edit?usp=sharing)", sheet = "grants")
+
+# Convert lists to character vectors to prevent rendering errors
+grants$Project <- as.character(grants$title)
+grants$Funder <- as.character(grants$institution)
+grants$Start <- as.character(grants$start)
+grants$Duration <- as.character(grants$duration)
+grants$Quantity <- as.character(grants$quantity)
+grants$Role <- as.character(grants$role)
+
+datatable(grants[, c("Project", "Funder", "Start", "Duration", "Quantity", "Role")],
+          rownames = FALSE,
+          colnames = c("Project", "Funder", "Start", "Duration", "Quantity", "role"),
+          class = 'table table-hover table-borderless',
+          options = list(
+            dom = 't',
+            paging = FALSE,
+            order = list() 
+          ))
+
+```
+
+## Awards
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+library(googlesheets4)
+library(DT)
+gs4_deauth()
+
+awards <- read_sheet("[https://docs.google.com/spreadsheets/d/1IRfmjRbtOKEHElzZlvhSANs80R6WyYMZ2B0DQpW3EUs/edit?usp=sharing](https://docs.google.com/spreadsheets/d/1IRfmjRbtOKEHElzZlvhSANs80R6WyYMZ2B0DQpW3EUs/edit?usp=sharing)", sheet = "awards")
+
+# Convert lists to character vectors to prevent rendering errors
+awards$Position <- as.character(awards$position)
+awards$Description <- as.character(awards$description)
+awards$Year <- as.character(awards$year)
+
+datatable(awards[, c("Position", "Description", "Year")],
+          rownames = FALSE,
+          colnames = c("Position", "Description", "Year"),
+          class = 'table table-hover table-borderless',
+          options = list(
+            dom = 't',
+            paging = FALSE,
+            order = list() 
+          ))
+
+```
+
+
+## Publications
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+library(DT)
+library(rentrez)
+
+# Search PubMed by author name (you can also use your ORCID: "0000-0000-0000-0000[auid]")
+search_res <- entrez_search(
+  db = "pubmed",
+  term = "Vernooij RWM[Author] OR Vernooij RW[Author]",
+  retmax = 1000
+)
+
+# Fetch summaries in batches of 200 to avoid URL length limits
+ids <- search_res$ids
+batches <- split(ids, ceiling(seq_along(ids) / 200))
+summaries <- unlist(lapply(batches, function(b) {
+  res <- entrez_summary(db = "pubmed", id = b)
+  if (length(b) == 1) list(res) else res
+}), recursive = FALSE)
+
+# Extract fields into a clean data frame
+pub_df <- data.frame(
+  title = sapply(summaries, function(x) x$title),
+  author = sapply(summaries, function(x) paste(x$authors$name, collapse = ", ")),
+  journal = sapply(summaries, function(x) x$source),
+  year = sapply(summaries, function(x) substr(x$pubdate, 1, 4)),
+  sortdate = sapply(summaries, function(x) x$sortpubdate),
+  volume = sapply(summaries, function(x) x$volume),
+  issue = sapply(summaries, function(x) x$issue),
+  pages = sapply(summaries, function(x) x$pages),
+  stringsAsFactors = FALSE
+)
+
+# Sort by exact publication date, newest first
+pub_df <- pub_df[order(pub_df$sortdate, decreasing = TRUE), ]
+
+# Build the volume(issue):pages string
+vol_info <- ifelse(
+  pub_df$volume != "",
+  paste0(", ", pub_df$volume,
+         ifelse(pub_df$issue != "", paste0("(", pub_df$issue, ")"), ""),
+         ifelse(pub_df$pages != "", paste0(":", pub_df$pages), "")),
+  ""
+)
+
+# Construct full reference and bold your name
+pub_df$full_reference <- paste0(
+  pub_df$author, " (", pub_df$year, "). ",
+  pub_df$title, " <i>", pub_df$journal, "</i>", vol_info, "."
+)
+pub_df$full_reference <- gsub("Vernooij RWM|Vernooij RW|Vernooij R", "<b>\\0</b>", pub_df$full_reference)
+
+datatable(pub_df[, c("title", "author", "journal", "year", "full_reference")],
+          rownames = FALSE,
+          colnames = c("Title", "Authors", "Journal", "Year", "Full Reference"),
+          escape = FALSE,
+          extensions = 'Responsive',
+          class = 'table table-hover table-borderless',
+          options = list(
+            pageLength = 10,
+            dom = 'ftp',
+            language = list(search = "Search:"),
+            order = list(),
+            columnDefs = list(
+              list(targets = 4, className = 'none')
+            )
+          ))
+
+```
