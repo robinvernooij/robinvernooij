@@ -1,0 +1,40 @@
+name: Daily CV Update
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # Runs every day at 06:00 UTC (07:00 CET)
+  workflow_dispatch:     # Lets you trigger a manual test run anytime
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - name: Set up Pandoc
+        uses: r-lib/actions/setup-pandoc@v2
+
+      - name: Install R packages
+        run: |
+          Rscript -e 'install.packages(c("rmarkdown", "googlesheets4", "DT", "rentrez", "europepmc"))'
+
+      - name: Knit index.Rmd
+        run: |
+          Rscript -e 'rmarkdown::render("index.Rmd")'
+
+      - name: Commit and push updated index.html
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --staged --quiet || (git commit -m "Daily CV update" && git push)
