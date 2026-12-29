@@ -12,7 +12,7 @@ output:
 
 ```{=html}
 <script>
-$(document).ready(function() {$('#TOC').prepend('<img src="robin.jpg)" style="max-width: 100%; border-radius: 0%; margin-bottom: 20px;">');
+$(document).ready(function() {$('#TOC').prepend('<img src="robin.jpeg)" style="max-width: 100%; border-radius: 0%; margin-bottom: 20px;">');
 });
 </script>
 ```
