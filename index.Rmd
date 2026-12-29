@@ -11,8 +11,49 @@ output:
 ---
 
 ```{=html}
+<style>
+  @media print {
+    /* Verberg zijbalk, knop en tabel-zoekvelden in de PDF */
+    #TOC, .tocify, .no-print,
+    .dataTables_filter, .dataTables_paginate, .dataTables_info, .dataTables_length {
+      display: none !important;
+    }
+    /* Gebruik de volledige paginabreedte zonder lege linkermarge */
+    .toc-content {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+  }
+</style>
+
 <script>
-$(document).ready(function() {$('#TOC').prepend('<img src="robin.jpeg)" style="max-width: 100%; border-radius: 0%; margin-bottom: 20px;">');
+function printFullCV() {
+  var tables = $.fn.dataTable.tables({ api: true });
+  var savedLengths = [];
+
+  // Sla huidige paginalengte op en toon tijdelijk alle rijen
+  tables.every(function(index) {
+    savedLengths[index] = this.page.len();
+    this.page.len(-1).draw();
+  });
+
+  // Wacht heel even tot de browser alle rijen heeft getekend, print, en herstel daarna
+  setTimeout(function() {
+    window.print();
+    tables.every(function(index) {
+      this.page.len(savedLengths[index]).draw();
+    });
+  }, 200);
+}
+
+$(document).ready(function() {
+  // Foto bovenaan de zijbalk
+  $('#TOC').prepend('<img src="robin.jpeg" style="max-width: 100%; border-radius: 0%; margin-bottom: 20px;">');
+  
+  // PDF-knop onderaan de zijbalk
+  $('#TOC').append('<button onclick="printFullCV()" class="btn btn-primary no-print" style="width: 100%; margin-top: 15px;">Download PDF</button>');
 });
 </script>
 ```
@@ -134,7 +175,7 @@ grants$Role <- as.character(grants$role)
 
 datatable(grants[, c("Project", "Funder", "Start", "Duration", "Quantity", "Role")],
           rownames = FALSE,
-          colnames = c("Project", "Funder", "Start", "Duration", "Quantity", "role"),
+          colnames = c("Project", "Funder", "Start", "Duration", "Quantity (€)", "role"),
           class = 'table table-hover table-borderless',
           options = list(
             dom = 't',
@@ -175,23 +216,25 @@ datatable(awards[, c("Position", "Description", "Year")],
 ```{r echo=FALSE, warning=FALSE, message=FALSE}
 library(DT)
 library(rentrez)
+library(htmltools)
 
-# Search PubMed by author name (you can also use your ORCID: "0000-0000-0000-0000[auid]")
+# 1. Zoek alle publicaties op PubMed
 search_res <- entrez_search(
   db = "pubmed",
-  term = "Vernooij RWM[Author] OR Vernooij RW[Author]",
+  term = "vernooij RW OR Vernooij R NOT (Vernooij RI OR Vernooij RR)",
   retmax = 1000
 )
 
-# Fetch summaries in batches of 200 to avoid URL length limits
 ids <- search_res$ids
 batches <- split(ids, ceiling(seq_along(ids) / 200))
+
+# 2. Haal metadata op via PubMed (in batches van 200)
 summaries <- unlist(lapply(batches, function(b) {
   res <- entrez_summary(db = "pubmed", id = b)
   if (length(b) == 1) list(res) else res
 }), recursive = FALSE)
 
-# Extract fields into a clean data frame
+# 3. Bouw het dataframe op
 pub_df <- data.frame(
   title = sapply(summaries, function(x) x$title),
   author = sapply(summaries, function(x) paste(x$authors$name, collapse = ", ")),
@@ -204,10 +247,39 @@ pub_df <- data.frame(
   stringsAsFactors = FALSE
 )
 
-# Sort by exact publication date, newest first
+# Sorteer op exacte publicatiedatum (nieuwste eerst)
 pub_df <- pub_df[order(pub_df$sortdate, decreasing = TRUE), ]
 
-# Build the volume(issue):pages string
+# 4. Bereken de 3 kerncijfers
+total_pubs <- nrow(pub_df)
+
+author_lists <- strsplit(pub_df$author, ",\\s*")
+first_author_count <- sum(sapply(author_lists, function(a) {
+  length(a) > 0 && grepl("Vernooij", a[1], ignore.case = TRUE)
+}))
+last_author_count <- sum(sapply(author_lists, function(a) {
+  length(a) > 1 && grepl("Vernooij", a[length(a)], ignore.case = TRUE)
+}))
+
+# 5. Maak 3 overzichtskaarten boven de tabel
+kpi_cards <- HTML(paste0('
+<div style="display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 25px;">
+  <div style="flex: 1; min-width: 140px; padding: 15px; border: 1px solid #e0e0e0; border-radius: 6px; text-align: center; background-color: #fafafa;">
+    <div style="font-size: 28px; font-weight: bold; color: #2780e3;">', total_pubs, '</div>
+    <div style="font-size: 13px; color: #555;">Publications</div>
+  </div>
+  <div style="flex: 1; min-width: 140px; padding: 15px; border: 1px solid #e0e0e0; border-radius: 6px; text-align: center; background-color: #fafafa;">
+    <div style="font-size: 28px; font-weight: bold; color: #2780e3;">', first_author_count, '</div>
+    <div style="font-size: 13px; color: #555;">First Author</div>
+  </div>
+  <div style="flex: 1; min-width: 140px; padding: 15px; border: 1px solid #e0e0e0; border-radius: 6px; text-align: center; background-color: #fafafa;">
+    <div style="font-size: 28px; font-weight: bold; color: #2780e3;">', last_author_count, '</div>
+    <div style="font-size: 13px; color: #555;">Last Author</div>
+  </div>
+</div>
+'))
+
+# 6. Maak de volledige referentie
 vol_info <- ifelse(
   pub_df$volume != "",
   paste0(", ", pub_df$volume,
@@ -216,27 +288,30 @@ vol_info <- ifelse(
   ""
 )
 
-# Construct full reference and bold your name
 pub_df$full_reference <- paste0(
   pub_df$author, " (", pub_df$year, "). ",
   pub_df$title, " <i>", pub_df$journal, "</i>", vol_info, "."
 )
-pub_df$full_reference <- gsub("Vernooij RWM|Vernooij RW|Vernooij R", "<b>\\0</b>", pub_df$full_reference)
+pub_df$full_reference <- gsub("\\b(Vernooij RWM|Vernooij RW|Vernooij R)\\b", "<b>\\1</b>", pub_df$full_reference)
 
-datatable(pub_df[, c("title", "author", "journal", "year", "full_reference")],
-          rownames = FALSE,
-          colnames = c("Title", "Authors", "Journal", "Year", "Full Reference"),
-          escape = FALSE,
-          extensions = 'Responsive',
-          class = 'table table-hover table-borderless',
-          options = list(
-            pageLength = 10,
-            dom = 'ftp',
-            language = list(search = "Search:"),
-            order = list(),
-            columnDefs = list(
-              list(targets = 4, className = 'none')
-            )
-          ))
+pub_table <- datatable(
+  pub_df[, c("title", "author", "journal", "year", "full_reference")],
+  rownames = FALSE,
+  colnames = c("Title", "Authors", "Journal", "Year", "Full Reference"),
+  escape = FALSE,
+  extensions = 'Responsive',
+  class = 'table table-hover table-borderless',
+  options = list(
+    pageLength = 10,
+    lengthMenu = list(c(10, 25, 50, -1), c("10", "25", "50", "All")),
+    dom = 'lftp',
+    language = list(search = "Search:"),
+    order = list(),
+    columnDefs = list(
+      list(targets = 4, className = 'none')
+    )
+  )
+)
 
+tagList(kpi_cards, pub_table)
 ```
