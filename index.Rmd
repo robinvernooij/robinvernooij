@@ -11,7 +11,40 @@ output:
 ---
 
 ```{=html}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+
 <style>
+  #TOC .profile-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  #TOC .profile-links a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #333;
+    background-color: #fafafa;
+    border: 1px solid #e0e0e0;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+  #TOC .profile-links a:hover {
+    color: #fff;
+    background-color: #2780e3;
+    border-color: #2780e3;
+    text-decoration: none;
+  }
+  #TOC .profile-links svg {
+    flex-shrink: 0;
+  }
+
   @media print {
     /* Verberg zijbalk, knop en tabel-zoekvelden in de PDF */
     #TOC, .tocify, .no-print,
@@ -49,9 +82,29 @@ function printFullCV() {
 }
 
 $(document).ready(function() {
-  // Foto bovenaan de zijbalk
-  $('#TOC').prepend('<img src="robin.jpeg" style="max-width: 100%; border-radius: 0%; margin-bottom: 20px;">');
-  
+  var linkedinIcon = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>';
+  var umcuIcon = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 2L2 7v2h20V7L12 2z M4 10.5h3v7H4z M10.5 10.5h3v7h-3z M17 10.5h3v7h-3z M2 19h20v2.5H2z"/></svg>';
+
+  var profileHeader =
+    '<img src="robin.jpeg" style="max-width: 100%; border-radius: 0%; margin-bottom: 12px;">' +
+    '<div class="profile-links no-print">' +
+      '<a href="https://orcid.org/0000-0001-5734-4566" target="_blank" rel="noopener noreferrer" title="ORCID">' +
+        '<i class="ai ai-orcid"></i> ORCID' +
+      '</a>' +
+      '<a href="https://scholar.google.com/citations?user=iKYGeuYAAAAJ&hl=en" target="_blank" rel="noopener noreferrer" title="Google Scholar">' +
+        '<i class="ai ai-google-scholar"></i> Scholar' +
+      '</a>' +
+      '<a href="https://www.linkedin.com/in/robinvernooij/" target="_blank" rel="noopener noreferrer" title="LinkedIn">' +
+        linkedinIcon + ' LinkedIn' +
+      '</a>' +
+      '<a href="https://research.umcutrecht.nl/researchers/robin-vernooij/" target="_blank" rel="noopener noreferrer" title="UMC Utrecht">' +
+        umcuIcon + ' UMC Utrecht' +
+      '</a>' +
+    '</div>';
+
+  // Foto en profielknoppen bovenaan de zijbalk
+  $('#TOC').prepend(profileHeader);
+
   // PDF-knop onderaan de zijbalk
   $('#TOC').append('<button onclick="printFullCV()" class="btn btn-primary no-print" style="width: 100%; margin-top: 15px;">Download PDF</button>');
 });
