@@ -44,6 +44,20 @@ output:
   #TOC .profile-links svg {
     flex-shrink: 0;
   }
+  #TOC .pdf-btn {
+    width: 100%;
+    margin-top: 15px;
+    color: #fff;
+    background-color: #6c757d;
+    border: 1px solid #6c757d;
+    border-radius: 5px;
+    transition: all 0.15s ease;
+  }
+  #TOC .pdf-btn:hover {
+    color: #fff;
+    background-color: #545b62;
+    border-color: #545b62;
+  }
 
   @media print {
     /* Verberg zijbalk, knop en tabel-zoekvelden in de PDF */
@@ -63,22 +77,31 @@ output:
 
 <script>
 function printFullCV() {
-  var tables = $.fn.dataTable.tables({ api: true });
-  var savedLengths = [];
+  var saved = [];
 
-  // Sla huidige paginalengte op en toon tijdelijk alle rijen
-  tables.every(function(index) {
-    savedLengths[index] = this.page.len();
-    this.page.len(-1).draw();
-  });
+  try {
+    if (window.jQuery && $.fn.dataTable) {
+      var dtNodes = $.fn.dataTable.tables(false);
+      for (var i = 0; i < dtNodes.length; i++) {
+        var api = $(dtNodes[i]).DataTable();
+        var currentLen = api.page.len();
+        if (currentLen > 0) {
+          saved.push({ api: api, len: currentLen });
+          api.page.len(-1).draw(false);
+        }
+      }
+    }
+  } catch (e) {
+    console.error('DataTables expand error:', e);
+  }
 
-  // Wacht heel even tot de browser alle rijen heeft getekend, print, en herstel daarna
-  setTimeout(function() {
-    window.print();
-    tables.every(function(index) {
-      this.page.len(savedLengths[index]).draw();
-    });
-  }, 200);
+  window.addEventListener('afterprint', function() {
+    for (var i = 0; i < saved.length; i++) {
+      saved[i].api.page.len(saved[i].len).draw(false);
+    }
+  }, { once: true });
+
+  window.print();
 }
 
 $(document).ready(function() {
@@ -105,8 +128,10 @@ $(document).ready(function() {
   // Foto en profielknoppen bovenaan de zijbalk
   $('#TOC').prepend(profileHeader);
 
-  // PDF-knop onderaan de zijbalk
-  $('#TOC').append('<button onclick="printFullCV()" class="btn btn-primary no-print" style="width: 100%; margin-top: 15px;">Download PDF</button>');
+  // Grijze PDF-knop onderaan de zijbalk
+  var pdfBtn = $('<button type="button" class="btn no-print pdf-btn">Download PDF</button>');
+  pdfBtn.on('click', printFullCV);
+  $('#TOC').append(pdfBtn);
 });
 </script>
 ```
